@@ -413,6 +413,7 @@ body {
     font-weight: 700;
     color: var(--gray-dark);
     line-height: 1.3;
+    overflow-wrap: anywhere;
 }
 
 .plan-meta {
@@ -2189,6 +2190,75 @@ body.dark-theme .background-gradient {
 
 @media (max-width: 480px) {
     .bank-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 599px) {
+    body {
+        padding: 0;
+    }
+
+    .container {
+        max-width: 100%;
+        width: 100%;
+        margin: 0;
+        border-radius: 0;
+    }
+
+    #themeToggle {
+        top: 12px;
+        right: 12px;
+    }
+
+    #contrastToggle {
+        top: 58px;
+        right: 12px;
+    }
+
+    .a11y-toolbar-btn {
+        width: 36px;
+        height: 36px;
+        font-size: 16px;
+    }
+
+    .plan-card {
+        flex-wrap: nowrap;
+        align-items: center;
+        padding: 10px;
+    }
+
+    .plan-actions {
+        margin-left: 0;
+    }
+
+    .plan-name {
+        font-size: 12px;
+    }
+
+    .plan-meta {
+        font-size: 11px;
+    }
+
+    .plan-price {
+        font-size: 13px;
+        padding: 5px 8px;
+    }
+
+    .service-quote-btn {
+        font-size: 9px;
+        padding: 4px 8px;
+    }
+}
+
+@media (max-width: 374px) {
+    .plan-card {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .plan-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
 }
 
 @media (min-width: 360px) and (max-width: 800px) {
