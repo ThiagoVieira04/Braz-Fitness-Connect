@@ -185,9 +185,29 @@ body {
     border: 1px solid var(--border);
 }
 
+.btn-link {
+    display: block;
+    margin: 14px auto 0;
+    padding: 4px;
+    border: 0;
+    background: transparent;
+    color: var(--neon);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.btn-link:hover {
+    text-decoration: underline;
+}
+
 #loginForm .btn-primary {
     width: 100%;
     margin-top: 6px;
+}
+
+#passwordRecoveryView .btn-primary {
+    width: 100%;
 }
 
 .hint {

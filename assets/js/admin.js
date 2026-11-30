@@ -1,10 +1,23 @@
 import { upload } from './vendor/vercel-blob-client.mjs';
 
 const loginView = document.getElementById('loginView');
+const passwordRecoveryView = document.getElementById('passwordRecoveryView');
 const editorView = document.getElementById('editorView');
 const loginForm = document.getElementById('loginForm');
 const loginError = document.getElementById('loginError');
 const loginBtn = document.getElementById('loginBtn');
+const forgotPasswordBtn = document.getElementById('forgotPasswordBtn');
+const backToLoginBtn = document.getElementById('backToLoginBtn');
+const recoveryRequestForm = document.getElementById('recoveryRequestForm');
+const recoveryEmail = document.getElementById('recoveryEmail');
+const sendRecoveryCodeBtn = document.getElementById('sendRecoveryCodeBtn');
+const recoveryRequestMessage = document.getElementById('recoveryRequestMessage');
+const recoveryResetForm = document.getElementById('recoveryResetForm');
+const recoveryCode = document.getElementById('recoveryCode');
+const recoveryNewPassword = document.getElementById('recoveryNewPassword');
+const recoveryConfirmPassword = document.getElementById('recoveryConfirmPassword');
+const resetPasswordBtn = document.getElementById('resetPasswordBtn');
+const recoveryResetMessage = document.getElementById('recoveryResetMessage');
 const logoutBtn = document.getElementById('logoutBtn');
 const plansForm = document.getElementById('plansForm');
 const plansEditor = document.getElementById('plansEditor');
@@ -26,6 +39,7 @@ const testimonialsStatusEl = document.getElementById('testimonialsStatus');
 const accountForm = document.getElementById('accountForm');
 const accountName = document.getElementById('accountName');
 const accountUsername = document.getElementById('accountUsername');
+const accountEmail = document.getElementById('accountEmail');
 const accountCurrentPassword = document.getElementById('accountCurrentPassword');
 const accountNewPassword = document.getElementById('accountNewPassword');
 const accountConfirmNewPassword = document.getElementById('accountConfirmNewPassword');
@@ -90,13 +104,21 @@ initializePasswordToggles();
 
 function showLogin() {
     editorView.hidden = true;
+    passwordRecoveryView.hidden = true;
     loginView.hidden = false;
     const username = document.getElementById('username');
     if (username) username.focus();
 }
 
+function showPasswordRecovery() {
+    loginView.hidden = true;
+    passwordRecoveryView.hidden = false;
+    recoveryEmail.focus();
+}
+
 function showEditor() {
     loginView.hidden = true;
+    passwordRecoveryView.hidden = true;
     editorView.hidden = false;
 }
 
@@ -125,6 +147,7 @@ async function loadAdminProfile() {
 
     accountName.value = data.profile.name;
     accountUsername.value = data.profile.username;
+    accountEmail.value = data.profile.email || '';
     document.getElementById('adminGreeting').textContent = `Olá, ${data.profile.name}`;
 }
 
@@ -686,6 +709,83 @@ loginForm.addEventListener('submit', async event => {
     }
 });
 
+forgotPasswordBtn.addEventListener('click', () => {
+    clearMessage(recoveryRequestMessage);
+    clearMessage(recoveryResetMessage);
+    showPasswordRecovery();
+});
+
+backToLoginBtn.addEventListener('click', showLogin);
+
+recoveryRequestForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    clearMessage(recoveryRequestMessage);
+    sendRecoveryCodeBtn.disabled = true;
+    sendRecoveryCodeBtn.textContent = 'Enviando...';
+
+    try {
+        const response = await fetch('/api/password-reset-request', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ email: recoveryEmail.value })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            throw new Error(data.error || 'Não foi possível solicitar o código.');
+        }
+
+        recoveryResetForm.hidden = false;
+        recoveryCode.focus();
+        setMessage(
+            recoveryRequestMessage,
+            'Se o e-mail estiver cadastrado, você receberá um código em alguns instantes.',
+            'success'
+        );
+    } catch (error) {
+        setMessage(recoveryRequestMessage, error.message, 'error');
+    } finally {
+        sendRecoveryCodeBtn.disabled = false;
+        sendRecoveryCodeBtn.textContent = 'Enviar código';
+    }
+});
+
+recoveryResetForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    clearMessage(recoveryResetMessage);
+    resetPasswordBtn.disabled = true;
+    resetPasswordBtn.textContent = 'Redefinindo...';
+
+    try {
+        const response = await fetch('/api/password-reset', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({
+                email: recoveryEmail.value,
+                code: recoveryCode.value,
+                newPassword: recoveryNewPassword.value,
+                confirmPassword: recoveryConfirmPassword.value
+            })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            throw new Error(data.error || 'Não foi possível redefinir a senha.');
+        }
+
+        recoveryRequestForm.reset();
+        recoveryResetForm.reset();
+        recoveryResetForm.hidden = true;
+        showLogin();
+        setMessage(loginError, 'Senha redefinida. Entre com sua nova senha.', 'success');
+    } catch (error) {
+        setMessage(recoveryResetMessage, error.message, 'error');
+    } finally {
+        resetPasswordBtn.disabled = false;
+        resetPasswordBtn.textContent = 'Redefinir senha';
+    }
+});
+
 plansForm.addEventListener('submit', async event => {
     event.preventDefault();
     clearMessage(statusEl);
@@ -803,6 +903,7 @@ accountForm.addEventListener('submit', async event => {
             body: JSON.stringify({
                 name: accountName.value,
                 username: accountUsername.value,
+                email: accountEmail.value,
                 currentPassword: accountCurrentPassword.value,
                 newPassword: accountNewPassword.value,
                 confirmNewPassword: accountConfirmNewPassword.value

@@ -51,6 +51,7 @@ export default async function handler(req, res) {
         const body = parseBody(req.body);
         const name = body && typeof body.name === 'string' ? body.name.trim() : '';
         const username = body && typeof body.username === 'string' ? body.username.trim() : '';
+        const email = body && typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
         const currentPassword = body && body.currentPassword;
         const newPassword = body && body.newPassword;
         const confirmNewPassword = body && body.confirmNewPassword;
@@ -70,6 +71,9 @@ export default async function handler(req, res) {
                 error: 'O usuário deve ter de 3 a 40 caracteres: letras, números, ponto, hífen ou sublinhado.'
             });
         }
+        if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return res.status(400).json({ error: 'Informe um endereço de e-mail válido para recuperação.' });
+        }
 
         const passwordFieldsProvided = newPassword !== undefined || confirmNewPassword !== undefined;
         const changingPassword = passwordFieldsProvided
@@ -84,7 +88,7 @@ export default async function handler(req, res) {
             }
         }
 
-        const profile = { ...currentProfile, name, username };
+        const profile = { ...currentProfile, name, username, email };
         if (changingPassword) {
             profile.passwordHash = await hashAdminPassword(newPassword);
         }

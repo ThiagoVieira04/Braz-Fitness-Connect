@@ -32,7 +32,46 @@
                 </label>
                 <button type="submit" class="btn-primary" id="loginBtn">Entrar</button>
                 <p class="message error" id="loginError" hidden></p>
+                <button type="button" class="btn-link" id="forgotPasswordBtn">Esqueci minha senha</button>
             </form>
+        </section>
+
+        <section class="admin-card" id="passwordRecoveryView" hidden>
+            <div class="admin-brand">
+                <img src="assets/img/logo.jpeg" alt="Academia Braz Fitness">
+                <div>
+                    <h1>Recuperar senha</h1>
+                    <p>Enviaremos um código para o e-mail cadastrado</p>
+                </div>
+            </div>
+
+            <form id="recoveryRequestForm">
+                <label class="field">
+                    <span>E-mail do administrador</span>
+                    <input type="email" id="recoveryEmail" autocomplete="email" maxlength="254" required>
+                </label>
+                <button type="submit" class="btn-primary" id="sendRecoveryCodeBtn">Enviar código</button>
+                <p class="message" id="recoveryRequestMessage" role="status" hidden></p>
+            </form>
+
+            <form id="recoveryResetForm" hidden>
+                <label class="field">
+                    <span>Código recebido por e-mail</span>
+                    <input type="text" id="recoveryCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+                </label>
+                <label class="field">
+                    <span>Nova senha (mínimo 12 caracteres)</span>
+                    <input type="password" id="recoveryNewPassword" minlength="12" maxlength="128" autocomplete="new-password" required>
+                </label>
+                <label class="field">
+                    <span>Confirmar nova senha</span>
+                    <input type="password" id="recoveryConfirmPassword" minlength="12" maxlength="128" autocomplete="new-password" required>
+                </label>
+                <button type="submit" class="btn-primary" id="resetPasswordBtn">Redefinir senha</button>
+                <p class="message" id="recoveryResetMessage" role="status" hidden></p>
+            </form>
+
+            <button type="button" class="btn-link" id="backToLoginBtn">Voltar ao login</button>
         </section>
 
         <section class="admin-card wide" id="editorView" hidden>
@@ -102,7 +141,7 @@
             </div>
 
             <div class="admin-panel" id="accountPanel" hidden>
-                <p class="hint">Atualize seu nome e usuário de acesso. Para trocar a senha, informe e confirme uma nova senha com pelo menos 12 caracteres. Confirme todas as alterações com sua senha atual.</p>
+                <p class="hint">Atualize seu nome, usuário e e-mail de recuperação. Para trocar a senha, informe e confirme uma nova senha com pelo menos 12 caracteres. Confirme todas as alterações com sua senha atual.</p>
 
                 <form id="accountForm">
                     <label class="field">
@@ -112,6 +151,10 @@
                     <label class="field">
                         <span>Usuário de acesso</span>
                         <input type="text" id="accountUsername" minlength="3" maxlength="40" pattern="[A-Za-z0-9._-]+" autocomplete="username" required>
+                    </label>
+                    <label class="field">
+                        <span>E-mail para recuperação de senha</span>
+                        <input type="email" id="accountEmail" maxlength="254" autocomplete="email" required>
                     </label>
                     <label class="field">
                         <span>Senha atual para confirmar</span>
