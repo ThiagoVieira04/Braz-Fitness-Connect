@@ -302,6 +302,28 @@
     <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
     <script>
         new window.VLibras.Widget('https://vlibras.gov.br/app');
+
+        (function () {
+            function positionVlibrasButton() {
+                const wrapper = document.getElementById('vlibras-access-wrapper');
+                const access = wrapper && wrapper.shadowRoot
+                    ? wrapper.shadowRoot.querySelector('#vlibras-access')
+                    : null;
+                if (!access) return false;
+
+                access.style.setProperty('top', 'auto', 'important');
+                access.style.setProperty('bottom', '16px', 'important');
+                return true;
+            }
+
+            if (positionVlibrasButton()) return;
+
+            const observer = new MutationObserver(() => {
+                if (positionVlibrasButton()) observer.disconnect();
+            });
+            observer.observe(document.documentElement, { childList: true, subtree: true });
+            window.setTimeout(() => observer.disconnect(), 10000);
+        })();
     </script>
 
     <a href="/admin" class="admin-fab" aria-label="Acessar painel administrativo" title="Painel administrativo">
