@@ -6,6 +6,7 @@ import {
 import {
     createRecoveryCode,
     hashRecoveryCode,
+    normalizeWhatsAppPhone,
     sendRecoveryCode
 } from '../lib/password-recovery.js';
 
@@ -13,7 +14,7 @@ const WINDOW_MS = 15 * 60 * 1000;
 const MAX_ATTEMPTS = 5;
 const SEND_COOLDOWN_MS = 60 * 1000;
 const attempts = new Map();
-const GENERIC_MESSAGE = 'Se o e-mail estiver cadastrado, você receberá um código em alguns instantes.';
+const GENERIC_MESSAGE = 'Se o número estiver cadastrado, você receberá um código pelo WhatsApp em alguns instantes.';
 
 function getClientIp(req) {
     const forwarded = req.headers['x-forwarded-for'];
@@ -69,19 +70,23 @@ export default async function handler(req, res) {
     if (isRateLimited(getClientIp(req))) {
         return res.status(429).json({ error: 'Muitas solicitações. Tente novamente em alguns minutos.' });
     }
-    if (!process.env.SESSION_SECRET || !process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) {
+    if (!process.env.SESSION_SECRET
+        || !process.env.WHATSAPP_ACCESS_TOKEN
+        || !process.env.WHATSAPP_PHONE_NUMBER_ID
+        || !process.env.WHATSAPP_TEMPLATE_NAME) {
         return res.status(503).json({ error: 'A recuperação de senha não está disponível no momento.' });
     }
 
     const body = parseBody(req.body);
-    const email = body && typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
-    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        return res.status(400).json({ error: 'Informe um endereço de e-mail válido.' });
+    const phone = normalizeWhatsAppPhone(body && body.phone);
+    if (!phone) {
+        return res.status(400).json({ error: 'Informe um WhatsApp válido no formato internacional, como +5521999999999.' });
     }
 
     try {
         const profile = await getAdminSettings();
-        if (!profile.email || profile.email.toLowerCase() !== email) {
+        if (!profile.recoveryPhone
+            || normalizeWhatsAppPhone(profile.recoveryPhone) !== phone) {
             return res.status(200).json({ ok: true, message: GENERIC_MESSAGE });
         }
 
@@ -98,12 +103,12 @@ export default async function handler(req, res) {
         await saveAdminProfile(profile);
 
         try {
-            await sendRecoveryCode(email, code);
+            await sendRecoveryCode(phone, code);
         } catch (error) {
             clearRecoveryFields(profile);
             await saveAdminProfile(profile);
-            console.error('Falha ao enviar código de recuperação por e-mail', error);
-            return res.status(502).json({ error: 'Não foi possível enviar o código. Tente novamente mais tarde.' });
+            console.error('Falha ao enviar código de recuperação pelo WhatsApp', error);
+            return res.status(502).json({ error: 'Não foi possível enviar o código pelo WhatsApp. Verifique a configuração e tente novamente.' });
         }
 
         return res.status(200).json({ ok: true, message: GENERIC_MESSAGE });

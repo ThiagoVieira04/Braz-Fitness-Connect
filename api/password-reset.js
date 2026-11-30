@@ -4,7 +4,7 @@ import {
     saveAdminProfile,
     AdminProfileError
 } from '../lib/admin-profile.js';
-import { recoveryCodeMatches } from '../lib/password-recovery.js';
+import { normalizeWhatsAppPhone, recoveryCodeMatches } from '../lib/password-recovery.js';
 
 const MAX_CODE_ATTEMPTS = 5;
 
@@ -47,7 +47,7 @@ export default async function handler(req, res) {
     }
 
     const body = parseBody(req.body);
-    const email = body && typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+    const phone = normalizeWhatsAppPhone(body && body.phone);
     const code = body && body.code;
     const newPassword = body && body.newPassword;
     const confirmPassword = body && body.confirmPassword;
@@ -64,7 +64,8 @@ export default async function handler(req, res) {
 
     try {
         const profile = await getAdminSettings();
-        if (!profile.email || profile.email.toLowerCase() !== email
+        if (!phone || !profile.recoveryPhone
+            || normalizeWhatsAppPhone(profile.recoveryPhone) !== phone
             || !profile.resetCodeHash || !Number(profile.resetCodeExpiresAt)) {
             return res.status(400).json({ error: 'Código inválido ou expirado.' });
         }

@@ -137,7 +137,7 @@ A página `/admin` oferece as seções **Planos e Valores**, **Por Dentro da Bra
 - editar os planos exibidos no site (`data/plans.json`);
 - gerenciar vídeos e imagens do carrossel **Por Dentro da Braz** (`data/catalog.json`);
 - enviar vídeos do celular para **Depoimentos** e remover vídeos da lista publicada (`data/testimonials.json`);
-- atualizar nome, usuário, e-mail de recuperação e senha do administrador.
+- atualizar nome, usuário, WhatsApp de recuperação e senha do administrador.
 
 Ao salvar conteúdo, o JSON correspondente é atualizado via commit no GitHub e a Vercel inicia um novo deploy. Vídeos e imagens enviados ficam no **Vercel Blob**; excluir um depoimento remove a referência do site, mas não apaga o arquivo do Blob.
 O perfil do administrador é criptografado com `SESSION_SECRET` antes de ser salvo no GitHub. A senha inicial é configurada por `ADMIN_PASSWORD`; se alterada pelo painel, o hash é guardado dentro do perfil criptografado. Novas senhas devem ter de 12 a 128 caracteres. Os campos de senha do painel têm um controle para mostrar ou ocultar o valor.
@@ -149,8 +149,11 @@ Configure as variáveis de ambiente no painel da Vercel:
 | `ADMIN_USER` | Usuário do admin |
 | `ADMIN_NAME` | Nome inicial exibido no admin (opcional; por padrão usa `ADMIN_USER`) |
 | `ADMIN_PASSWORD` | Senha inicial do admin (antes da primeira troca pelo painel) |
-| `RESEND_API_KEY` | Chave da API do Resend para envio dos códigos de recuperação |
-| `EMAIL_FROM` | Remetente verificado no Resend (por exemplo, `Braz Fitness <admin@seudominio.com>`) |
+| `WHATSAPP_ACCESS_TOKEN` | Token de acesso da WhatsApp Business Cloud API |
+| `WHATSAPP_PHONE_NUMBER_ID` | ID do número comercial remetente no WhatsApp Manager |
+| `WHATSAPP_TEMPLATE_NAME` | Nome do modelo de autenticação aprovado pela Meta |
+| `WHATSAPP_TEMPLATE_LANGUAGE` | Idioma do modelo (opcional; padrão `pt_BR`) |
+| `WHATSAPP_API_VERSION` | Versão da Graph API (opcional; padrão `v27.0`) |
 | `SESSION_SECRET` | String aleatória longa para assinar a sessão |
 | `GITHUB_TOKEN` | PAT fine-grained com **Contents: Read and write** neste repositório |
 | `GITHUB_REPO` | `ThiagoVieira04/Braz-Fitness-Connect` |
@@ -159,11 +162,12 @@ Configure as variáveis de ambiente no painel da Vercel:
 
 Para habilitar a recuperação automática:
 
-1. Crie uma conta no Resend e verifique um domínio/remetente para envio.
-2. Configure `RESEND_API_KEY` e `EMAIL_FROM` na Vercel e faça um novo deploy.
-3. Entre no painel, abra **Minha conta** e cadastre o e-mail de recuperação.
+1. Configure a WhatsApp Business Cloud API na Meta e tenha um número comercial habilitado para envio.
+2. Crie e aguarde a aprovação de um modelo da categoria **Authentication**, em `pt_BR`, com botão de copiar código.
+3. Configure `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` e `WHATSAPP_TEMPLATE_NAME` na Vercel. O token deve ter permissão para enviar mensagens do WhatsApp.
+4. Entre no painel, abra **Minha conta** e cadastre o número que receberá os códigos no formato internacional, começando com `+` (por exemplo, `+5521987654321`).
 
-Os códigos expiram em 10 minutos, têm limite de tentativas e só podem ser usados uma vez. O projeto usa o endpoint de e-mail do Resend diretamente, sem dependência adicional.
+Os códigos expiram em 10 minutos, têm limite de tentativas e só podem ser usados uma vez. A recuperação não envia a senha atual: o admin usa o código para definir uma nova senha.
 
 ### Uploads (Vercel Blob)
 

@@ -41,16 +41,16 @@
                 <img src="assets/img/logo.jpeg" alt="Academia Braz Fitness">
                 <div>
                     <h1>Recuperar senha</h1>
-                    <p>Enviaremos um código para o e-mail cadastrado</p>
+                    <p>Enviaremos um código para o WhatsApp cadastrado</p>
                 </div>
             </div>
 
             <form id="recoveryRequestForm">
                 <label class="field">
-                    <span>E-mail do administrador</span>
-                    <input type="email" id="recoveryEmail" autocomplete="email" maxlength="254" required>
+                    <span>WhatsApp de recuperação</span>
+                    <input type="tel" id="recoveryPhone" autocomplete="tel" inputmode="tel" maxlength="24" pattern="\+[1-9][0-9\s().-]{7,20}" placeholder="+55 11 98765-4321" required>
                 </label>
-                <button type="submit" class="btn-primary" id="sendRecoveryCodeBtn">Enviar código</button>
+                <button type="submit" class="btn-primary" id="sendRecoveryCodeBtn">Enviar código pelo WhatsApp</button>
                 <p class="message" id="recoveryRequestMessage" role="status" hidden></p>
             </form>
 
@@ -141,7 +141,7 @@
             </div>
 
             <div class="admin-panel" id="accountPanel" hidden>
-                <p class="hint">Atualize seu nome, usuário e e-mail de recuperação. Para trocar a senha, informe e confirme uma nova senha com pelo menos 12 caracteres. Confirme todas as alterações com sua senha atual.</p>
+                <p class="hint">Atualize seu nome, usuário e WhatsApp para recuperação. Informe o número no formato internacional, começando com + e o código do país (por exemplo, +55). Para trocar a senha, informe e confirme uma nova senha com pelo menos 12 caracteres. Confirme todas as alterações com sua senha atual.</p>
 
                 <form id="accountForm">
                     <label class="field">
@@ -153,8 +153,8 @@
                         <input type="text" id="accountUsername" minlength="3" maxlength="40" pattern="[A-Za-z0-9._-]+" autocomplete="username" required>
                     </label>
                     <label class="field">
-                        <span>E-mail para recuperação de senha</span>
-                        <input type="email" id="accountEmail" maxlength="254" autocomplete="email" required>
+                        <span>WhatsApp para recuperação de senha</span>
+                        <input type="tel" id="accountRecoveryPhone" maxlength="24" autocomplete="tel" inputmode="tel" pattern="\+[1-9][0-9\s().-]{7,20}" placeholder="+55 11 98765-4321" required>
                     </label>
                     <label class="field">
                         <span>Senha atual para confirmar</span>

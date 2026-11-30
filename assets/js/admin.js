@@ -9,7 +9,7 @@ const loginBtn = document.getElementById('loginBtn');
 const forgotPasswordBtn = document.getElementById('forgotPasswordBtn');
 const backToLoginBtn = document.getElementById('backToLoginBtn');
 const recoveryRequestForm = document.getElementById('recoveryRequestForm');
-const recoveryEmail = document.getElementById('recoveryEmail');
+const recoveryPhone = document.getElementById('recoveryPhone');
 const sendRecoveryCodeBtn = document.getElementById('sendRecoveryCodeBtn');
 const recoveryRequestMessage = document.getElementById('recoveryRequestMessage');
 const recoveryResetForm = document.getElementById('recoveryResetForm');
@@ -39,7 +39,7 @@ const testimonialsStatusEl = document.getElementById('testimonialsStatus');
 const accountForm = document.getElementById('accountForm');
 const accountName = document.getElementById('accountName');
 const accountUsername = document.getElementById('accountUsername');
-const accountEmail = document.getElementById('accountEmail');
+const accountRecoveryPhone = document.getElementById('accountRecoveryPhone');
 const accountCurrentPassword = document.getElementById('accountCurrentPassword');
 const accountNewPassword = document.getElementById('accountNewPassword');
 const accountConfirmNewPassword = document.getElementById('accountConfirmNewPassword');
@@ -113,7 +113,7 @@ function showLogin() {
 function showPasswordRecovery() {
     loginView.hidden = true;
     passwordRecoveryView.hidden = false;
-    recoveryEmail.focus();
+    recoveryPhone.focus();
 }
 
 function showEditor() {
@@ -147,7 +147,7 @@ async function loadAdminProfile() {
 
     accountName.value = data.profile.name;
     accountUsername.value = data.profile.username;
-    accountEmail.value = data.profile.email || '';
+    accountRecoveryPhone.value = data.profile.recoveryPhone || '';
     document.getElementById('adminGreeting').textContent = `Olá, ${data.profile.name}`;
 }
 
@@ -728,7 +728,7 @@ recoveryRequestForm.addEventListener('submit', async event => {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'same-origin',
-            body: JSON.stringify({ email: recoveryEmail.value })
+            body: JSON.stringify({ phone: recoveryPhone.value })
         });
         const data = await response.json().catch(() => ({}));
         if (!response.ok) {
@@ -739,7 +739,7 @@ recoveryRequestForm.addEventListener('submit', async event => {
         recoveryCode.focus();
         setMessage(
             recoveryRequestMessage,
-            'Se o e-mail estiver cadastrado, você receberá um código em alguns instantes.',
+            'Se o número estiver cadastrado, você receberá um código pelo WhatsApp em alguns instantes.',
             'success'
         );
     } catch (error) {
@@ -762,7 +762,7 @@ recoveryResetForm.addEventListener('submit', async event => {
             headers: { 'Content-Type': 'application/json' },
             credentials: 'same-origin',
             body: JSON.stringify({
-                email: recoveryEmail.value,
+                phone: recoveryPhone.value,
                 code: recoveryCode.value,
                 newPassword: recoveryNewPassword.value,
                 confirmPassword: recoveryConfirmPassword.value
@@ -903,7 +903,7 @@ accountForm.addEventListener('submit', async event => {
             body: JSON.stringify({
                 name: accountName.value,
                 username: accountUsername.value,
-                email: accountEmail.value,
+                recoveryPhone: accountRecoveryPhone.value,
                 currentPassword: accountCurrentPassword.value,
                 newPassword: accountNewPassword.value,
                 confirmNewPassword: accountConfirmNewPassword.value
@@ -929,6 +929,7 @@ accountForm.addEventListener('submit', async event => {
         accountConfirmNewPassword.value = '';
         accountName.value = data.profile.name;
         accountUsername.value = data.profile.username;
+        accountRecoveryPhone.value = data.profile.recoveryPhone;
         document.getElementById('adminGreeting').textContent = `Olá, ${data.profile.name}`;
         setMessage(accountStatusEl, 'Conta atualizada. Use o novo usuário e, se alterada, a nova senha no próximo login.', 'success');
     } catch (error) {
