@@ -2583,7 +2583,7 @@ body.high-contrast .admin-fab:focus-visible {
     }
 }
 
-@media (max-width: 374px) {
+@media (max-width: 600px) {
     .admin-fab {
         top: 72px;
         right: auto;
