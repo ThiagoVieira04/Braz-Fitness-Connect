@@ -2250,6 +2250,10 @@ body.dark-theme .background-gradient {
 }
 
 @media (max-width: 374px) {
+    #contrastToggle {
+        top: 72px;
+    }
+
     .plan-card {
         flex-direction: column;
         align-items: stretch;
@@ -2576,6 +2580,17 @@ body.high-contrast .admin-fab:focus-visible {
     .admin-fab:hover,
     .admin-fab:focus-visible {
         transform: none;
+    }
+}
+
+@media (max-width: 374px) {
+    .admin-fab {
+        top: 72px;
+        right: auto;
+        left: 12px;
+        width: 32px;
+        height: 32px;
+        font-size: 14px;
     }
 }
 
