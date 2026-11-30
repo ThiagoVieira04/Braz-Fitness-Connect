@@ -6,7 +6,6 @@ const editorView = document.getElementById('editorView');
 const loginForm = document.getElementById('loginForm');
 const loginError = document.getElementById('loginError');
 const loginBtn = document.getElementById('loginBtn');
-const forgotPasswordBtn = document.getElementById('forgotPasswordBtn');
 const backToLoginBtn = document.getElementById('backToLoginBtn');
 const recoveryRequestForm = document.getElementById('recoveryRequestForm');
 const recoveryPhone = document.getElementById('recoveryPhone');
@@ -108,12 +107,6 @@ function showLogin() {
     loginView.hidden = false;
     const username = document.getElementById('username');
     if (username) username.focus();
-}
-
-function showPasswordRecovery() {
-    loginView.hidden = true;
-    passwordRecoveryView.hidden = false;
-    recoveryPhone.focus();
 }
 
 function showEditor() {
@@ -707,12 +700,6 @@ loginForm.addEventListener('submit', async event => {
         loginBtn.disabled = false;
         loginBtn.textContent = 'Entrar';
     }
-});
-
-forgotPasswordBtn.addEventListener('click', () => {
-    clearMessage(recoveryRequestMessage);
-    clearMessage(recoveryResetMessage);
-    showPasswordRecovery();
 });
 
 backToLoginBtn.addEventListener('click', showLogin);
