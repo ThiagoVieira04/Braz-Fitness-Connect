@@ -952,8 +952,9 @@ body.dark-theme .plan-meta--warn {
 }
 
 .app-download-icon {
-    background: transparent;
+    background: linear-gradient(135deg, #1a1a1a, #333);
     color: var(--color-accent);
+    animation: iconBounce 3s ease-in-out infinite;
 }
 
 .app-platform-links {
