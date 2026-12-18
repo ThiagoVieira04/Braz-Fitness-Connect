@@ -7,7 +7,8 @@
    -------------------------------------------------------------------------- */
 
 const CONFIG = {
-    pixKey: '+5521987220665',
+    pixKey: '21959019427',
+    pixBank: 'Nubank',
     whatsappPhone: '5521987220665',
     googleReviewUrl: 'https://g.page/r/CaYM7P8yGrWjEBE/review',
     instagramUrl: 'https://www.instagram.com/academiabrazfitness?dmpr=MTMzMW5pNTg3NGNo&utm_source=qr',
@@ -16,6 +17,8 @@ const CONFIG = {
     wifiPassword: 'Fit142025',
     wifiSSID: 'INET ACADEMIA BRAZ FITNESS 5G',
 };
+
+const SITE_CONFIG_PATH = 'data/site-config.json';
 
 const BANKS = [
     { name: 'Nubank', scheme: 'nubank://', appLink: true, playStore: 'https://play.google.com/store/apps/details?id=com.nu.production', appStore: 'https://apps.apple.com/app/nubank/id814456780', color: 'linear-gradient(135deg, #820AD1, #530082)', initials: 'Nu', domain: 'nubank.com.br' },
@@ -153,11 +156,12 @@ const DOM = {
    4. INITIALIZATION
    -------------------------------------------------------------------------- */
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
     initTheme();
     initEventListeners();
     detectAccessMethod();
     initLogoAnimation();
+    await loadSiteConfig();
     renderServices();
     renderPlans();
     renderCatalog();
@@ -242,6 +246,115 @@ function openLink(url) {
     window.open(url, '_blank', 'noopener,noreferrer');
 }
 
+function buildWhatsAppUrl(text, phone = CONFIG.whatsappPhone) {
+    const digits = String(phone || '').replace(/\D/g, '');
+    return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+}
+
+function setLinkButton(selector, url) {
+    const button = document.querySelector(selector);
+    if (!button) return;
+    button.dataset.link = url || '';
+    button.hidden = !url;
+    button.style.display = url ? '' : 'none';
+}
+
+function normalizeSiteConfig(data) {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+
+    const normalized = {};
+
+    if (typeof data.pixKey === 'string') {
+        const pixKey = data.pixKey.trim();
+        if (pixKey && pixKey.length <= 120) normalized.pixKey = pixKey;
+    }
+
+    if (typeof data.pixBank === 'string') {
+        const pixBank = data.pixBank.trim();
+        if (pixBank && pixBank.length <= 60) normalized.pixBank = pixBank;
+    }
+
+    if (typeof data.whatsappPhone === 'string') {
+        const whatsappPhone = data.whatsappPhone.trim();
+        if (/^\d{10,15}$/.test(whatsappPhone)) normalized.whatsappPhone = whatsappPhone;
+    }
+
+    ['instagramUrl', 'facebookUrl', 'googleReviewUrl'].forEach(field => {
+        if (typeof data[field] !== 'string') return;
+        const value = data[field].trim();
+        if (!value) {
+            normalized[field] = '';
+            return;
+        }
+        if (value.length > 500) return;
+        try {
+            const url = new URL(value);
+            if (url.protocol === 'http:' || url.protocol === 'https:') normalized[field] = value;
+        } catch {
+            // ignora URL inválida e mantém o valor padrão
+        }
+    });
+
+    return normalized;
+}
+
+function applySiteConfig(config) {
+    if (!config) return;
+
+    if (config.pixKey) {
+        CONFIG.pixKey = config.pixKey;
+        const display = document.getElementById('pixKeyDisplay');
+        if (display) display.textContent = CONFIG.pixKey;
+    }
+
+    if (config.pixBank) {
+        CONFIG.pixBank = config.pixBank;
+        const bankDisplay = document.getElementById('pixBankDisplay');
+        if (bankDisplay) bankDisplay.textContent = `Banco: ${CONFIG.pixBank}`;
+    }
+
+    if (config.whatsappPhone) {
+        CONFIG.whatsappPhone = config.whatsappPhone;
+        setLinkButton('.whatsapp-btn', buildWhatsAppUrl('Olá! Gostaria de mais informações.'));
+    }
+
+    if (Object.prototype.hasOwnProperty.call(config, 'instagramUrl')) {
+        CONFIG.instagramUrl = config.instagramUrl;
+        setLinkButton('.instagram-btn', config.instagramUrl);
+    }
+
+    if (Object.prototype.hasOwnProperty.call(config, 'facebookUrl')) {
+        CONFIG.facebookUrl = config.facebookUrl;
+        setLinkButton('.facebook-btn', config.facebookUrl);
+    }
+
+    if (Object.prototype.hasOwnProperty.call(config, 'googleReviewUrl')) {
+        CONFIG.googleReviewUrl = config.googleReviewUrl;
+        setLinkButton('.google-btn', config.googleReviewUrl);
+    }
+}
+
+async function loadSiteConfig() {
+    try {
+        const response = await fetch(SITE_CONFIG_PATH, { cache: 'no-store' });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        const normalized = normalizeSiteConfig(data);
+        if (normalized) applySiteConfig(normalized);
+    } catch (err) {
+        console.warn('Não foi possível carregar data/site-config.json. Usando valores padrão.', err);
+    }
+
+    applySiteConfig({
+        pixKey: CONFIG.pixKey,
+        pixBank: CONFIG.pixBank,
+        whatsappPhone: CONFIG.whatsappPhone,
+        instagramUrl: CONFIG.instagramUrl,
+        facebookUrl: CONFIG.facebookUrl,
+        googleReviewUrl: CONFIG.googleReviewUrl
+    });
+}
+
 /* --------------------------------------------------------------------------
    7. SERVICES & CATALOG
    -------------------------------------------------------------------------- */
@@ -262,7 +375,7 @@ function renderServices() {
                 ${service.items.map(item => `
                     <li>
                         <span class="service-item-text">${item}</span>
-                        <a class="service-quote-btn" href="https://wa.me/5521987220665?text=${encodeURIComponent('Olá! Gostaria de mais informações em nossos treinos sobre: ' + item)}" target="_blank" rel="noopener noreferrer">
+                        <a class="service-quote-btn" href="${escapeHtml(buildWhatsAppUrl('Olá! Gostaria de mais informações em nossos treinos sobre: ' + item))}" target="_blank" rel="noopener noreferrer">
                             <i class="fab fa-whatsapp"></i> Saiba mais
                         </a>
                     </li>
@@ -392,7 +505,8 @@ async function renderPlans() {
         const name = escapeHtml(plan.name);
         const price = escapeHtml(plan.price);
         const details = escapeHtml(plan.details);
-        const whatsappText = encodeURIComponent(`Olá! Gostaria de mais informações sobre: ${plan.name} (${plan.price})`);
+        const whatsappText = `Olá! Gostaria de mais informações sobre: ${plan.name} (${plan.price})`;
+        const whatsappUrl = buildWhatsAppUrl(whatsappText);
         card.innerHTML = `
             <div class="plan-info">
                 <span class="plan-name">${name}</span>
@@ -400,7 +514,7 @@ async function renderPlans() {
             </div>
             <div class="plan-actions">
                 <span class="plan-price">${price}</span>
-                <a class="service-quote-btn" href="https://wa.me/5521987220665?text=${whatsappText}" target="_blank" rel="noopener noreferrer" aria-label="Saiba mais sobre ${name} pelo WhatsApp">
+                <a class="service-quote-btn" href="${escapeHtml(whatsappUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Saiba mais sobre ${name} pelo WhatsApp">
                     <i class="fab fa-whatsapp" aria-hidden="true"></i> Saiba mais
                 </a>
             </div>

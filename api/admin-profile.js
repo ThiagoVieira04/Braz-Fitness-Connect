@@ -78,8 +78,8 @@ export default async function handler(req, res) {
                 || newPassword !== confirmNewPassword) {
                 return res.status(400).json({ error: 'A nova senha e a confirmação devem ser iguais.' });
             }
-            if (newPassword.length < 12 || newPassword.length > 128) {
-                return res.status(400).json({ error: 'A nova senha deve ter entre 12 e 128 caracteres.' });
+            if (newPassword.length > 128) {
+                return res.status(400).json({ error: 'A nova senha deve ter até 128 caracteres.' });
             }
         }
 

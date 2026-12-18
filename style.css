@@ -994,7 +994,7 @@ body.dark-theme .plan-meta--warn {
 .google-btn .button-icon { background: linear-gradient(135deg, #1a1a1a, #333); animation-delay: 0s; }
 .whatsapp-btn .button-icon { background: transparent; animation-delay: 0.3s; }
 .instagram-btn .button-icon { background: transparent; animation-delay: 0.6s; }
-.facebook-btn .button-icon { background: linear-gradient(135deg, #1877f2, #1051e5); animation-delay: 0.9s; }
+.facebook-btn .button-icon { background: linear-gradient(135deg, #1877f2, #1051e5); color: #fff; animation-delay: 0.9s; }
 .location-btn .button-icon { background: transparent; animation-delay: 1.2s; }
 .pix-btn .button-icon { background: transparent; color: var(--primary-dark); animation-delay: 1.5s; }
 .wifi-btn .button-icon { background: transparent; color: #fff; animation-delay: 1.8s; }

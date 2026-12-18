@@ -31,6 +31,15 @@ const accountNewPassword = document.getElementById('accountNewPassword');
 const accountConfirmNewPassword = document.getElementById('accountConfirmNewPassword');
 const saveAccountBtn = document.getElementById('saveAccountBtn');
 const accountStatusEl = document.getElementById('accountStatus');
+const siteConfigForm = document.getElementById('siteConfigForm');
+const siteConfigPixKey = document.getElementById('siteConfigPixKey');
+const siteConfigPixBank = document.getElementById('siteConfigPixBank');
+const siteConfigWhatsappPhone = document.getElementById('siteConfigWhatsappPhone');
+const siteConfigInstagramUrl = document.getElementById('siteConfigInstagramUrl');
+const siteConfigFacebookUrl = document.getElementById('siteConfigFacebookUrl');
+const siteConfigGoogleReviewUrl = document.getElementById('siteConfigGoogleReviewUrl');
+const saveSiteConfigBtn = document.getElementById('saveSiteConfigBtn');
+const siteConfigStatusEl = document.getElementById('siteConfigStatus');
 
 const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
 const MAX_MEDIA_ITEMS = 100;
@@ -109,10 +118,12 @@ function activateTab(name) {
     const plansPanel = document.getElementById('plansPanel');
     const mediaPanel = document.getElementById('mediaPanel');
     const testimonialsPanel = document.getElementById('testimonialsPanel');
+    const siteConfigPanel = document.getElementById('siteConfigPanel');
     const accountPanel = document.getElementById('accountPanel');
     if (plansPanel) plansPanel.hidden = name !== 'plans';
     if (mediaPanel) mediaPanel.hidden = name !== 'media';
     if (testimonialsPanel) testimonialsPanel.hidden = name !== 'testimonials';
+    if (siteConfigPanel) siteConfigPanel.hidden = name !== 'siteConfig';
     if (accountPanel) accountPanel.hidden = name !== 'account';
 }
 
@@ -606,11 +617,40 @@ async function loadTestimonials() {
     }
 }
 
+function fillSiteConfigForm(config) {
+    const data = config || {};
+    siteConfigPixKey.value = data.pixKey || '';
+    siteConfigPixBank.value = data.pixBank || '';
+    siteConfigWhatsappPhone.value = data.whatsappPhone || '';
+    siteConfigInstagramUrl.value = data.instagramUrl || '';
+    siteConfigFacebookUrl.value = data.facebookUrl || '';
+    siteConfigGoogleReviewUrl.value = data.googleReviewUrl || '';
+}
+
+async function loadSiteConfig() {
+    const response = await fetch('/api/site-config', { credentials: 'same-origin' });
+    if (response.status === 401) {
+        showLogin();
+        return;
+    }
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        throw new Error(data.error || 'Erro ao carregar Pix e redes sociais.');
+    }
+    fillSiteConfigForm(data.config);
+    clearMessage(siteConfigStatusEl);
+}
+
 async function loadAll() {
     await loadPlans();
     if (!editorView.hidden) {
         await loadCatalog();
         await loadTestimonials();
+        try {
+            await loadSiteConfig();
+        } catch (error) {
+            setMessage(siteConfigStatusEl, error.message, 'error');
+        }
         try {
             await loadAdminProfile();
             clearMessage(accountStatusEl);
@@ -786,6 +826,56 @@ testimonialsForm.addEventListener('submit', async event => {
     } finally {
         saveTestimonialsBtn.disabled = false;
         saveTestimonialsBtn.textContent = 'Salvar depoimentos';
+    }
+});
+
+siteConfigForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    clearMessage(siteConfigStatusEl);
+
+    const whatsappPhone = siteConfigWhatsappPhone.value.replace(/\D/g, '');
+    if (!/^\d{10,15}$/.test(whatsappPhone)) {
+        setMessage(siteConfigStatusEl, 'Informe o WhatsApp somente com números, incluindo DDI e DDD (10 a 15 dígitos).', 'error');
+        return;
+    }
+
+    const config = {
+        pixKey: siteConfigPixKey.value.trim(),
+        pixBank: siteConfigPixBank.value.trim(),
+        whatsappPhone,
+        instagramUrl: siteConfigInstagramUrl.value.trim(),
+        facebookUrl: siteConfigFacebookUrl.value.trim(),
+        googleReviewUrl: siteConfigGoogleReviewUrl.value.trim()
+    };
+
+    saveSiteConfigBtn.disabled = true;
+    saveSiteConfigBtn.textContent = 'Salvando...';
+
+    try {
+        const response = await fetch('/api/site-config', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ config })
+        });
+
+        if (response.status === 401) {
+            showLogin();
+            throw new Error('Sessão expirada. Faça login novamente.');
+        }
+
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            throw new Error(data.error || 'Erro ao salvar Pix e redes sociais.');
+        }
+
+        fillSiteConfigForm(data.config || config);
+        setMessage(siteConfigStatusEl, 'Salvo! O site será atualizado em cerca de 10 segundos.', 'success');
+    } catch (error) {
+        setMessage(siteConfigStatusEl, error.message, 'error');
+    } finally {
+        saveSiteConfigBtn.disabled = false;
+        saveSiteConfigBtn.textContent = 'Salvar';
     }
 });
 

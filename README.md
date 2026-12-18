@@ -45,13 +45,13 @@ Abrir direto no navegador:
 duplo clique em index.html
 ```
 
-Ou com servidor local:
+Ou com servidor local para o site estático:
 
 ```bash
 python -m http.server 8000
 ```
 
-Acesse `http://localhost:8000`
+Acesse `http://localhost:8000`. Para o painel admin local (com as APIs serverless), use `npm run dev:vercel` e acesse `http://localhost:3000/admin`.
 
 ---
 
@@ -126,7 +126,7 @@ npm run check
 npm test
 ```
 
-`python -m http.server` serve apenas os arquivos estáticos; as APIs administrativas dependem do ambiente serverless e das variáveis de ambiente da Vercel.
+`python -m http.server` serve apenas os arquivos estáticos; o login e as APIs administrativas exigem `npm run dev:vercel` (com as variáveis de ambiente definidas em `.env`) ou o ambiente da Vercel.
 
 ---
 
@@ -140,7 +140,7 @@ A página `/admin` oferece as seções **Planos e Valores**, **Por Dentro da Bra
 - atualizar nome, usuário e senha do administrador.
 
 Ao salvar conteúdo, o JSON correspondente é atualizado via commit no GitHub e a Vercel inicia um novo deploy. Vídeos e imagens enviados ficam no **Vercel Blob**; excluir um depoimento remove a referência do site, mas não apaga o arquivo do Blob.
-O perfil do administrador é criptografado com `SESSION_SECRET` antes de ser salvo no GitHub. A senha inicial é configurada por `ADMIN_PASSWORD`; se alterada pelo painel, o hash é guardado dentro do perfil criptografado. Novas senhas devem ter de 12 a 128 caracteres. Os campos de senha do painel têm um controle para mostrar ou ocultar o valor.
+O perfil do administrador é criptografado com `SESSION_SECRET` antes de ser salvo no GitHub. A senha inicial é configurada por `ADMIN_PASSWORD`; se alterada pelo painel, o hash é guardado dentro do perfil criptografado. Novas senhas devem ter até 128 caracteres. Os campos de senha do painel têm um controle para mostrar ou ocultar o valor.
 
 Configure as variáveis de ambiente no painel da Vercel:
 

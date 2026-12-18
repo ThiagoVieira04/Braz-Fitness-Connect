@@ -51,6 +51,7 @@
                 <button type="button" class="admin-tab active" id="plansTab" data-tab="plans" aria-controls="plansPanel" aria-selected="true">Planos e Valores</button>
                 <button type="button" class="admin-tab" id="mediaTab" data-tab="media" aria-controls="mediaPanel" aria-selected="false">Por Dentro da Braz</button>
                 <button type="button" class="admin-tab" id="testimonialsTab" data-tab="testimonials" aria-controls="testimonialsPanel" aria-selected="false">Depoimentos</button>
+                <button type="button" class="admin-tab" id="siteConfigTab" data-tab="siteConfig" aria-controls="siteConfigPanel" aria-selected="false">Pix e Redes</button>
                 <button type="button" class="admin-tab" id="accountTab" data-tab="account" aria-controls="accountPanel" aria-selected="false">Minha conta</button>
             </nav>
 
@@ -101,8 +102,44 @@
                 <p class="message" id="testimonialsStatus" hidden></p>
             </div>
 
+            <div class="admin-panel" id="siteConfigPanel" hidden>
+                <p class="hint">Altere a chave Pix, o banco exibido no Pix e os links das redes sociais. As mudanças entram no ar em cerca de 10 segundos.</p>
+
+                <form id="siteConfigForm">
+                    <label class="field">
+                        <span>Chave Pix</span>
+                        <input type="text" id="siteConfigPixKey" maxlength="120" autocomplete="off" required>
+                    </label>
+                    <label class="field">
+                        <span>Banco (exibido no Pix)</span>
+                        <input type="text" id="siteConfigPixBank" maxlength="60" autocomplete="off" required>
+                    </label>
+                    <label class="field">
+                        <span>WhatsApp (somente números, com DDI e DDD)</span>
+                        <input type="tel" id="siteConfigWhatsappPhone" inputmode="numeric" pattern="[0-9]{10,15}" maxlength="15" autocomplete="off" required>
+                    </label>
+                    <label class="field">
+                        <span>Link do Instagram</span>
+                        <input type="url" id="siteConfigInstagramUrl" maxlength="500" placeholder="https://..." autocomplete="off">
+                    </label>
+                    <label class="field">
+                        <span>Link do Facebook</span>
+                        <input type="url" id="siteConfigFacebookUrl" maxlength="500" placeholder="https://..." autocomplete="off">
+                    </label>
+                    <label class="field">
+                        <span>Link de avaliação no Google</span>
+                        <input type="url" id="siteConfigGoogleReviewUrl" maxlength="500" placeholder="https://..." autocomplete="off">
+                    </label>
+                    <div class="actions">
+                        <button type="submit" class="btn-primary" id="saveSiteConfigBtn">Salvar</button>
+                    </div>
+                </form>
+
+                <p class="message" id="siteConfigStatus" hidden></p>
+            </div>
+
             <div class="admin-panel" id="accountPanel" hidden>
-                <p class="hint">Atualize seu nome e usuário de acesso. Para trocar a senha, informe e confirme uma nova senha com pelo menos 12 caracteres. Confirme todas as alterações com sua senha atual.</p>
+                <p class="hint">Atualize seu nome e usuário de acesso. Para trocar a senha, informe e confirme uma nova senha com até 128 caracteres. Confirme todas as alterações com sua senha atual.</p>
 
                 <form id="accountForm">
                     <label class="field">
@@ -119,11 +156,11 @@
                     </label>
                     <label class="field">
                         <span>Nova senha (opcional)</span>
-                        <input type="password" id="accountNewPassword" minlength="12" maxlength="128" autocomplete="new-password">
+                        <input type="password" id="accountNewPassword" maxlength="128" autocomplete="new-password">
                     </label>
                     <label class="field">
                         <span>Confirmar nova senha</span>
-                        <input type="password" id="accountConfirmNewPassword" minlength="12" maxlength="128" autocomplete="new-password">
+                        <input type="password" id="accountConfirmNewPassword" maxlength="128" autocomplete="new-password">
                     </label>
                     <div class="actions">
                         <button type="submit" class="btn-primary" id="saveAccountBtn">Salvar conta</button>
