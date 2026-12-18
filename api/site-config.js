@@ -7,11 +7,10 @@ const DEFAULT_CONFIG = {
     pixBank: 'Nubank',
     whatsappPhone: '5521987220665',
     instagramUrl: 'https://www.instagram.com/academiabrazfitness?dmpr=MTMzMW5pNTg3NGNo&utm_source=qr',
-    facebookUrl: 'https://www.facebook.com/sidlaine.thomaz',
     googleReviewUrl: 'https://g.page/r/CaYM7P8yGrWjEBE/review'
 };
 
-const URL_FIELDS = ['instagramUrl', 'facebookUrl', 'googleReviewUrl'];
+const URL_FIELDS = ['instagramUrl', 'googleReviewUrl'];
 
 function githubHeaders() {
     return {

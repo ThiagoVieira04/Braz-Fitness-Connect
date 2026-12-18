@@ -57,15 +57,15 @@ Acesse `http://localhost:8000`. Para o painel admin local (com as APIs serverles
 
 ## Como Personalizar
 
-Os dados fixos de contato e integração ficam no objeto `CONFIG`, no início de `assets/js/script.js`. O conteúdo dos planos e carrosséis é gerenciado pelo painel:
+Os valores iniciais de contato e integração ficam no objeto `CONFIG`, no início de `assets/js/script.js`. A chave Pix, o banco, o WhatsApp e os links das redes sociais são carregados de `data/site-config.json` e podem ser alterados pelo painel admin:
 
 ```javascript
 const CONFIG = {
-    pixKey: '+5521987220665',
+    pixKey: '21959019427',
+    pixBank: 'Nubank',
     whatsappPhone: '5521987220665',
     googleReviewUrl: 'https://g.page/r/CaYM7P8yGrWjEBE/review',
     instagramUrl: 'https://www.instagram.com/academiabrazfitness',
-    facebookUrl: 'https://www.facebook.com/sidlaine.thomaz',
     pageUrl: 'https://braz-fitness-connect.vercel.app/',
     wifiPassword: 'Fit142025',
     wifiSSID: 'INET ACADEMIA BRAZ FITNESS 5G',
@@ -76,9 +76,10 @@ const CONFIG = {
 
 - **Por Dentro da Braz** lê vídeos e imagens de `data/catalog.json`.
 - **Depoimentos** lê vídeos de `data/testimonials.json`.
-- Os dois carrosséis são atualizados pelo painel `/admin`; vídeos de depoimentos podem ser enviados do celular. Depois de alterar uma lista, salve para publicar a mudança.
+- **Pix e Redes** lê `data/site-config.json`, com chave Pix, banco, número do WhatsApp e links do Instagram e Google.
+- Os carrosséis e os dados de Pix/redes são atualizados pelo painel `/admin`; vídeos de depoimentos podem ser enviados do celular. Depois de alterar, salve para publicar a mudança.
 - A página pública lê os arquivos JSON; a lista de depoimentos não fica mais fixa em `assets/js/script.js`.
-- O endereço, os contatos, as redes sociais, o Pix e os dados de Wi-Fi acima devem corresponder às informações oficiais da Academia Braz Fitness.
+- O endereço, o Wi-Fi e os valores padrão de `CONFIG` devem corresponder às informações oficiais da Academia Braz Fitness.
 
 ---
 
@@ -94,7 +95,8 @@ const CONFIG = {
 ├── data/
 │   ├── plans.json          ← Planos editáveis
 │   ├── catalog.json        ← Mídias de "Por Dentro da Braz"
-│   └── testimonials.json   ← Vídeos de depoimentos
+│   ├── testimonials.json   ← Vídeos de depoimentos
+│   └── site-config.json    ← Pix, banco, WhatsApp e redes sociais
 ├── assets/
 │   ├── css/admin.css       ← Estilos do painel
 │   ├── js/
@@ -132,11 +134,12 @@ npm test
 
 ## Painel Admin
 
-A página `/admin` oferece as seções **Planos e Valores**, **Por Dentro da Braz**, **Depoimentos** e **Minha conta**:
+A página `/admin` oferece as seções **Planos e Valores**, **Por Dentro da Braz**, **Depoimentos**, **Pix e Redes** e **Minha conta**:
 
 - editar os planos exibidos no site (`data/plans.json`);
 - gerenciar vídeos e imagens do carrossel **Por Dentro da Braz** (`data/catalog.json`);
 - enviar vídeos do celular para **Depoimentos** e remover vídeos da lista publicada (`data/testimonials.json`);
+- alterar a chave Pix, o banco exibido no Pix, o WhatsApp e os links de Instagram e Google (`data/site-config.json`);
 - atualizar nome, usuário e senha do administrador.
 
 Ao salvar conteúdo, o JSON correspondente é atualizado via commit no GitHub e a Vercel inicia um novo deploy. Vídeos e imagens enviados ficam no **Vercel Blob**; excluir um depoimento remove a referência do site, mas não apaga o arquivo do Blob.

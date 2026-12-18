@@ -36,7 +36,6 @@ const siteConfigPixKey = document.getElementById('siteConfigPixKey');
 const siteConfigPixBank = document.getElementById('siteConfigPixBank');
 const siteConfigWhatsappPhone = document.getElementById('siteConfigWhatsappPhone');
 const siteConfigInstagramUrl = document.getElementById('siteConfigInstagramUrl');
-const siteConfigFacebookUrl = document.getElementById('siteConfigFacebookUrl');
 const siteConfigGoogleReviewUrl = document.getElementById('siteConfigGoogleReviewUrl');
 const saveSiteConfigBtn = document.getElementById('saveSiteConfigBtn');
 const siteConfigStatusEl = document.getElementById('siteConfigStatus');
@@ -623,7 +622,6 @@ function fillSiteConfigForm(config) {
     siteConfigPixBank.value = data.pixBank || '';
     siteConfigWhatsappPhone.value = data.whatsappPhone || '';
     siteConfigInstagramUrl.value = data.instagramUrl || '';
-    siteConfigFacebookUrl.value = data.facebookUrl || '';
     siteConfigGoogleReviewUrl.value = data.googleReviewUrl || '';
 }
 
@@ -844,7 +842,6 @@ siteConfigForm.addEventListener('submit', async event => {
         pixBank: siteConfigPixBank.value.trim(),
         whatsappPhone,
         instagramUrl: siteConfigInstagramUrl.value.trim(),
-        facebookUrl: siteConfigFacebookUrl.value.trim(),
         googleReviewUrl: siteConfigGoogleReviewUrl.value.trim()
     };
 

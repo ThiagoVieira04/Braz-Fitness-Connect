@@ -12,7 +12,6 @@ const CONFIG = {
     whatsappPhone: '5521987220665',
     googleReviewUrl: 'https://g.page/r/CaYM7P8yGrWjEBE/review',
     instagramUrl: 'https://www.instagram.com/academiabrazfitness?dmpr=MTMzMW5pNTg3NGNo&utm_source=qr',
-    facebookUrl: 'https://www.facebook.com/sidlaine.thomaz',
     pageUrl: 'https://papel-e-sonhos-connect.vercel.app/',
     wifiPassword: 'Fit142025',
     wifiSSID: 'INET ACADEMIA BRAZ FITNESS 5G',
@@ -279,7 +278,7 @@ function normalizeSiteConfig(data) {
         if (/^\d{10,15}$/.test(whatsappPhone)) normalized.whatsappPhone = whatsappPhone;
     }
 
-    ['instagramUrl', 'facebookUrl', 'googleReviewUrl'].forEach(field => {
+    ['instagramUrl', 'googleReviewUrl'].forEach(field => {
         if (typeof data[field] !== 'string') return;
         const value = data[field].trim();
         if (!value) {
@@ -323,11 +322,6 @@ function applySiteConfig(config) {
         setLinkButton('.instagram-btn', config.instagramUrl);
     }
 
-    if (Object.prototype.hasOwnProperty.call(config, 'facebookUrl')) {
-        CONFIG.facebookUrl = config.facebookUrl;
-        setLinkButton('.facebook-btn', config.facebookUrl);
-    }
-
     if (Object.prototype.hasOwnProperty.call(config, 'googleReviewUrl')) {
         CONFIG.googleReviewUrl = config.googleReviewUrl;
         setLinkButton('.google-btn', config.googleReviewUrl);
@@ -350,7 +344,6 @@ async function loadSiteConfig() {
         pixBank: CONFIG.pixBank,
         whatsappPhone: CONFIG.whatsappPhone,
         instagramUrl: CONFIG.instagramUrl,
-        facebookUrl: CONFIG.facebookUrl,
         googleReviewUrl: CONFIG.googleReviewUrl
     });
 }
